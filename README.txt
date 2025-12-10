@@ -1,1 +1,5 @@
-Projeto placeholder. Substitua com projeto real Django.
+nome da equipe 
+carolina melo
+nicolas do vale 
+genidy laurentino
+moises mauricio 
