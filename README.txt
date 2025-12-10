@@ -1,0 +1,1 @@
+Projeto placeholder. Substitua com projeto real Django.

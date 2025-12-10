@@ -1,0 +1,151 @@
+{% load static %}
+<!DOCTYPE html>
+<html lang="pt-br">
+<head>
+  <meta charset="UTF-8">
+  <title>Canteiros - HortaColetiva</title>
+
+  <link rel="stylesheet" href="{% static 'css/canteiros.css' %}">
+</head>
+
+<body>
+
+  <header>
+    <h1>Canteiros</h1>
+    <p>Gerencie os canteiros da horta</p>
+  </header>
+
+  <section class="content">
+
+    <!-- Formulário -->
+    <div class="box">
+      <h2>Cadastrar Novo Canteiro</h2>
+
+      <form id="formCanteiro">
+
+        <label>Localização:</label>
+        <input type="text" id="localizacao" required>
+
+        <label>Metros Quadrados (m²):</label>
+        <input type="number" id="metros" required>
+
+        <label>Nome do Proprietário:</label>
+        <input type="text" id="proprietario" required>
+
+        <button type="submit" class="btn salvar">Salvar Canteiro</button>
+      </form>
+    </div>
+
+    <!-- Lista -->
+    <div class="box">
+      <h2>Canteiros Registrados</h2>
+      <div id="listaCanteiros">
+        <p>Carregando...</p>
+      </div>
+    </div>
+
+    <a href="{% url 'index' %}" class="btn voltar">← Voltar ao Dashboard</a>
+
+  </section>
+
+<script>
+
+const API_URL = "/api/canteiros/";
+
+/* -------------------------
+      LISTAR CANTEIROS
+-------------------------- */
+async function carregarCanteiros() {
+  const lista = document.getElementById("listaCanteiros");
+  lista.innerHTML = "<p>Carregando...</p>";
+
+  const resp = await fetch(API_URL);
+  const dados = await resp.json();
+
+  if (dados.length === 0) {
+    lista.innerHTML = "<p>Nenhum canteiro cadastrado.</p>";
+    return;
+  }
+
+  lista.innerHTML = "";
+
+  dados.forEach(c => {
+    const item = document.createElement("div");
+    item.classList.add("canteiro-item");
+
+    item.innerHTML = `
+      <p><strong>Localização:</strong> ${c.localizacao}</p>
+      <p><strong>Área:</strong> ${c.tamanho_m2} m²</p>
+      <p><strong>Proprietário:</strong> ${c.proprietario}</p>
+
+      <div class="acoes">
+        <button onclick="editar(${c.id})" class="btn editar">Editar</button>
+        <button onclick="deletar(${c.id})" class="btn deletar">Excluir</button>
+      </div>
+    `;
+
+    lista.appendChild(item);
+  });
+}
+
+/* -------------------------
+      CRIAR CANTEIRO
+-------------------------- */
+document.getElementById("formCanteiro").addEventListener("submit", async e => {
+  e.preventDefault();
+
+  const novo = {
+    localizacao: document.getElementById("localizacao").value,
+    tamanho_m2: document.getElementById("metros").value,
+    proprietario: document.getElementById("proprietario").value
+  };
+
+  await fetch(API_URL, {
+    method: "POST",
+    headers: { "Content-Type": "application/json" },
+    body: JSON.stringify(novo)
+  });
+
+  carregarCanteiros();
+  e.target.reset();
+});
+
+/* -------------------------
+        DELETAR
+-------------------------- */
+async function deletar(id) {
+  if (!confirm("Deseja excluir?")) return;
+
+  await fetch(API_URL + id + "/", { method: "DELETE" });
+  carregarCanteiros();
+}
+
+/* -------------------------
+        EDITAR
+-------------------------- */
+async function editar(id) {
+  const novoLocal = prompt("Nova localização:");
+  const novoMetro = prompt("Novo tamanho (m²):");
+  const novoProp = prompt("Novo proprietário:");
+
+  if (!novoLocal || !novoMetro || !novoProp) return;
+
+  await fetch(API_URL + id + "/", {
+    method: "PUT",
+    headers: { "Content-Type": "application/json" },
+    body: JSON.stringify({
+      localizacao: novoLocal,
+      tamanho_m2: novoMetro,
+      proprietario: novoProp
+    })
+  });
+
+  carregarCanteiros();
+}
+
+carregarCanteiros();
+
+</script>
+
+</body>
+</html>

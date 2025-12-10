@@ -1,0 +1,116 @@
+{% load static %}
+<!DOCTYPE html>
+<html lang="pt-br">
+<head>
+  <meta charset="UTF-8">
+  <title>Login - HortaColetiva</title>
+
+  <!-- CSS CORRIGIDO -->
+  <link rel="stylesheet" href="{% static 'css/login.css' %}">
+</head>
+<body>
+
+  <div class="login-container">
+    <h2>Login</h2>
+
+    <label for="user">Usuário:</label>
+    <input type="text" id="user" placeholder="Digite seu nome">
+
+    <label for="password">Senha:</label>
+    <input type="password" id="password" placeholder="Digite sua senha">
+
+    <label for="role">Tipo de Acesso:</label>
+    <select id="role">
+      <option value="voluntario">Voluntário</option>
+      <option value="coordenador">Coordenador</option>
+    </select>
+
+    <button onclick="logar()">Entrar</button>
+
+    <button class="cadastro" onclick="abrirModal()">Cadastrar novo usuário</button>
+  </div>
+
+  <!-- MODAL DE CADASTRO -->
+  <div id="modal" class="modal">
+    <div class="modal-content">
+      <h3>Cadastrar Usuário</h3>
+
+      <label>Usuário:</label>
+      <input type="text" id="cad_nome" placeholder="Digite um nome">
+
+      <label>Senha:</label>
+      <input type="password" id="cad_senha" placeholder="Crie uma senha">
+
+      <label>Tipo de Acesso:</label>
+      <select id="cad_cargo">
+        <option value="voluntario">Voluntário</option>
+        <option value="coordenador">Coordenador</option>
+      </select>
+
+      <div class="botoes-modal">
+        <button class="salvar" onclick="salvarCadastro()">Salvar</button>
+        <button class="cancelar" onclick="fecharModal()">Cancelar</button>
+      </div>
+    </div>
+  </div>
+
+  <script>
+    // Abrir Modal
+    function abrirModal() {
+      document.getElementById("modal").style.display = "flex";
+    }
+
+    // Fechar Modal
+    function fecharModal() {
+      document.getElementById("modal").style.display = "none";
+    }
+
+    // Salvar cadastro
+    function salvarCadastro() {
+      const nome = document.getElementById("cad_nome").value.trim();
+      const senha = document.getElementById("cad_senha").value.trim();
+      const cargo = document.getElementById("cad_cargo").value;
+
+      if (!nome || !senha) {
+        alert("Preencha todos os campos!");
+        return;
+      }
+
+      const usuario = { nome, senha, cargo };
+      localStorage.setItem("usuario_cadastrado", JSON.stringify(usuario));
+
+      alert("Usuário cadastrado com sucesso!");
+      fecharModal();
+    }
+
+    // Login
+    function logar() {
+      const nome = document.getElementById("user").value.trim();
+      const senha = document.getElementById("password").value.trim();
+      const cargo = document.getElementById("role").value;
+
+      const usuarioSalvo = JSON.parse(localStorage.getItem("usuario_cadastrado"));
+
+      if (!usuarioSalvo) {
+        alert("Nenhum usuário cadastrado!");
+        return;
+      }
+
+      if (
+        nome === usuarioSalvo.nome &&
+        senha === usuarioSalvo.senha &&
+        cargo === usuarioSalvo.cargo
+      ) {
+        localStorage.setItem("usuario", nome);
+        localStorage.setItem("cargo", cargo);
+
+        // REDIRECIONAMENTO CORRIGIDO PARA DJANGO
+        window.location.href = "{% url 'index' %}";
+      } else {
+        alert("Usuário, senha ou tipo de acesso incorretos!");
+      }
+    }
+  </script>
+
+</body>
+</html>

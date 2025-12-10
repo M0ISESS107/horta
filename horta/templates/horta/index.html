@@ -1,0 +1,134 @@
+{% load static %}
+<!DOCTYPE html>
+<html lang="pt-br">
+<head>
+  <meta charset="UTF-8">
+  <title>Dashboard - Horta Comunitária</title>
+
+  <link rel="stylesheet" href="{% static 'css/style.css' %}">
+</head>
+
+<body>
+  <header>
+    <div class="header-content">
+
+      <div class="logo-area">
+        <div>
+          <h1 class="logo-title">Horta Comunitária</h1>
+          <p id="cargo"></p>
+        </div>
+      </div>
+
+      <h2 id="titulo" class="welcome-text"></h2>
+
+      <button class="logout-btn" onclick="logout()">Sair</button>
+    </div>
+  </header>
+
+  <section class="stats">
+    <div class="card">
+      <h2>Canteiros Ativos</h2>
+      <p id="canteirosTotal">0</p>
+      <span>Total de canteiros</span>
+    </div>
+
+    <div class="card">
+      <h2>Mutirões</h2>
+      <p id="mutiroesTotal">0</p>
+      <span>Atividades agendadas</span>
+    </div>
+
+    <div class="card">
+      <h2>Produção Total</h2>
+      <p id="producaoTotal">0 kg</p>
+      <span>Colheitas registradas</span>
+    </div>
+
+    <div class="card">
+      <h2>Famílias Beneficiadas</h2>
+      <p id="familiasTotal">0</p>
+      <span>Baseado na produção (1 a cada 5 kg)</span>
+    </div>
+  </section>
+
+  <section class="actions">
+    <div class="action">
+      <h3>Canteiros</h3>
+      <p>Gerencie os canteiros da horta</p>
+      <a class="btn" href="{% url 'canteiros' %}">Acessar Canteiros</a>
+    </div>
+
+    <div class="action">
+      <h3>Mutirões</h3>
+      <p>Organize e participe de mutirões</p>
+      <a class="btn" href="{% url 'mutiroes' %}">Acessar Mutirões</a>
+    </div>
+
+    <div class="action">
+      <h3>Produções</h3>
+      <p>Registre colheitas e produções</p>
+      <a class="btn" href="{% url 'producoes' %}">Acessar Produções</a>
+    </div>
+
+    <div class="action">
+      <h3>Relatórios</h3>
+      <p>Gere relatórios em PDF</p>
+      <a class="btn" href="{% url 'relatorios' %}">Acessar Relatórios</a>
+    </div>
+  </section>
+
+  <script>
+    // ------------------------
+    // AUTENTICAÇÃO
+    // ------------------------
+    const usuario = localStorage.getItem("usuario");
+    const cargo = localStorage.getItem("cargo");
+
+    if (!usuario || !cargo) {
+      window.location.href = "{% url 'login' %}";
+    }
+
+    document.getElementById("titulo").innerText = `Bem-vindo, ${usuario}!`;
+    document.getElementById("cargo").innerText =
+      cargo === "coordenador" ? "Perfil: Coordenador" : "Perfil: Voluntário";
+
+    function logout() {
+      localStorage.removeItem("usuario");
+      localStorage.removeItem("cargo");
+      window.location.href = "{% url 'login' %}";
+    }
+
+    // ------------------------
+    // CARREGAR DADOS NO DASHBOARD
+    // ------------------------
+
+    function atualizarDashboard() {
+      // Canteiros
+      const canteiros = JSON.parse(localStorage.getItem("canteiros")) || [];
+      document.getElementById("canteirosTotal").innerText = canteiros.length;
+
+      // Mutirões
+      const mutiroes = JSON.parse(localStorage.getItem("mutiroes")) || [];
+      document.getElementById("mutiroesTotal").innerText = mutiroes.length;
+
+      // Produções
+      const producoes = JSON.parse(localStorage.getItem("producoes")) || [];
+      let totalKg = 0;
+
+      producoes.forEach(p => {
+        const qtd = parseFloat(p.quantidade || 0);
+        if (!isNaN(qtd)) totalKg += qtd;
+      });
+
+      document.getElementById("producaoTotal").innerText = totalKg + " kg";
+
+      // Famílias beneficiadas
+      const familias = Math.floor(totalKg / 5);
+      document.getElementById("familiasTotal").innerText = familias;
+    }
+
+    atualizarDashboard();
+  </script>
+
+</body>
+</html>
