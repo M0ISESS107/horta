@@ -8,7 +8,7 @@ Projeto backend em Django com os modelos do seu **Modelo Lógico**.
 - APIs REST com Django REST Framework
 - `requirements.txt`
 
-## Passo-a-passo para rodar (Linux / macOS / WSL / Git Bash)
+## Passo-a-passo pra rodar (Linux / macOS / WSL / Git Bash)
 1. Clonar / baixar e descompactar o zip.
 2. Entrar na pasta do projeto:
    ```
